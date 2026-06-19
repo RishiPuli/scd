@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SCD Detector — Sickle Cell Disease AI Analysis</title>
+  <meta name="description"
+    content="AI-powered sickle cell disease detection from blood smear images using EfficientNetV2S deep learning." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+
+<!-- ══════════════════ HEADER ══════════════════ -->
+<header class="site-header">
+  <div class="header-inner">
+    <div class="logo">
+      <span class="logo-icon">🩸</span>
+      <div class="logo-text">
+        <span class="logo-title">SCD<span class="accent">Detect</span></span>
+        <span class="logo-sub">AI-Powered Analysis</span>
+      </div>
+    </div>
+    <nav class="header-nav">
+      <span class="badge-model">EfficientNetV2S</span>
+      <span class="badge-acc">~94% Accuracy</span>
+    </nav>
+  </div>
+</header>
+
+<!-- ══════════════════ HERO ══════════════════ -->
+<section class="hero">
+  <div class="hero-glow hero-glow--left"></div>
+  <div class="hero-glow hero-glow--right"></div>
+  <div class="container">
+    <h1 class="hero-title">
+      Sickle Cell Disease<br />
+      <span class="gradient-text">AI Detection System</span>
+    </h1>
+    <p class="hero-sub">
+      Upload a blood smear microscopy image for instant morphological analysis
+      using a state-of-the-art deep learning model trained on clinical data.
+    </p>
+  </div>
+</section>
+
+<!-- ══════════════════ MAIN ══════════════════ -->
+<main class="container main-grid">
+
+  <!-- ─── Upload Panel ─── -->
+  <section class="card upload-card" id="upload-section">
+    <div class="card-header">
+      <span class="card-icon">📁</span>
+      <h2 class="card-title">Upload Blood Smear</h2>
+    </div>
+
+    <!-- Drop zone -->
+    <div class="dropzone" id="dropzone" tabindex="0" role="button"
+         aria-label="Drag and drop an image or click to browse">
+      <div class="dropzone-inner" id="dropzone-inner">
+        <div class="drop-icon" id="drop-icon">
+          <svg width="56" height="56" viewBox="0 0 56 56" fill="none">
+            <circle cx="28" cy="28" r="27" stroke="url(#grad1)" stroke-width="2"/>
+            <path d="M28 38 V18 M20 26 L28 18 L36 26" stroke="url(#grad1)"
+                  stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <defs>
+              <linearGradient id="grad1" x1="0" y1="0" x2="56" y2="56"
+                              gradientUnits="userSpaceOnUse">
+                <stop stop-color="#3B82F6"/>
+                <stop offset="1" stop-color="#60A5FA"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <p class="drop-primary">Drag &amp; drop image here</p>
+        <p class="drop-secondary">or</p>
+        <label class="btn btn--outline" for="file-input" id="browse-label">
+          Browse Files
+        </label>
+        <p class="drop-hint">JPG · PNG · BMP · TIFF · up to 20 MB</p>
+      </div>
+      <input type="file" id="file-input" accept="image/*" hidden />
+    </div>
+
+    <!-- Image preview -->
+    <div class="preview-area hidden" id="preview-area">
+      <div class="preview-header">
+        <span class="preview-label">Selected Image</span>
+        <button class="btn-icon" id="clear-btn" title="Remove image" aria-label="Clear image">✕</button>
+      </div>
+      <div class="preview-img-wrap">
+        <img id="preview-img" src="" alt="Uploaded blood smear preview" />
+        <div class="preview-overlay hidden" id="result-overlay">
+          <span id="overlay-badge"></span>
+        </div>
+      </div>
+      <p class="file-meta" id="file-meta"></p>
+    </div>
+
+    <!-- Analyse button -->
+    <button class="btn btn--primary btn--block" id="analyze-btn" disabled>
+      <span id="btn-text">Analyse Image</span>
+      <span class="btn-spinner hidden" id="btn-spinner" aria-hidden="true"></span>
+    </button>
+  </section>
+
+  <!-- ─── Results Panel ─── -->
+  <section class="results-col" id="results-section">
+
+    <!-- Placeholder -->
+    <div class="placeholder-card" id="placeholder-card">
+      <div class="placeholder-icon">🔬</div>
+      <h3 class="placeholder-title">Upload an image to begin</h3>
+      <p class="placeholder-sub">
+        The AI model will analyse the morphology of red blood cells
+        and generate a detailed clinical report.
+      </p>
+      <ul class="feature-list">
+        <li><span class="feat-icon">✅</span> Sickle / Normal classification</li>
+        <li><span class="feat-icon">📊</span> Confidence &amp; probability scores</li>
+        <li><span class="feat-icon">📈</span> Full performance metrics</li>
+        <li><span class="feat-icon">💡</span> Clinical explanation</li>
+      </ul>
+    </div>
+
+    <!-- Prediction card -->
+    <div class="card result-card hidden" id="prediction-card">
+      <div class="card-header">
+        <span class="card-icon" id="pred-icon">🔴</span>
+        <h2 class="card-title">Prediction Result</h2>
+      </div>
+
+      <div class="prediction-main" id="prediction-main">
+        <div class="prediction-label" id="prediction-label">—</div>
+        <div class="prediction-type" id="prediction-type"></div>
+      </div>
+
+      <!-- Confidence bar -->
+      <div class="conf-block">
+        <div class="conf-row">
+          <span class="conf-label">Confidence</span>
+          <span class="conf-val" id="conf-val">—</span>
+        </div>
+        <div class="conf-bar-track">
+          <div class="conf-bar-fill" id="conf-bar" style="width:0%"></div>
+        </div>
+      </div>
+
+      <!-- Prob score -->
+      <div class="stat-chip-row">
+        <div class="stat-chip">
+          <span class="stat-chip-label">Probability Score</span>
+          <span class="stat-chip-val" id="prob-val">—</span>
+        </div>
+        <div class="stat-chip">
+          <span class="stat-chip-label">Decision Threshold</span>
+          <span class="stat-chip-val">0.50</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Metrics card -->
+    <div class="card metrics-card hidden" id="metrics-card">
+      <div class="card-header">
+        <span class="card-icon">📊</span>
+        <h2 class="card-title">Model Performance Metrics</h2>
+      </div>
+      <p class="metrics-note">Evaluated on held-out test set with 8× TTA</p>
+      <div class="metrics-grid" id="metrics-grid">
+        <!-- injected by JS -->
+      </div>
+    </div>
+
+    <!-- Explanation card -->
+    <div class="card explanation-card hidden" id="explanation-card">
+      <div class="card-header">
+        <span class="card-icon">💡</span>
+        <h2 class="card-title">Clinical Explanation</h2>
+      </div>
+      <p class="explanation-text" id="explanation-text">—</p>
+      <p class="disclaimer">
+        ⚠️ This tool is for research/screening purposes only and does not replace
+        professional medical diagnosis.
+      </p>
+    </div>
+
+    <!-- Try another button -->
+    <button class="btn btn--ghost btn--block hidden" id="try-another-btn">
+      🔄 &nbsp;Try Another Image
+    </button>
+
+  </section>
+</main>
+
+<!-- ══════════════════ FOOTER ══════════════════ -->
+<footer class="site-footer">
+  <p>SCD<span class="accent">Detect</span> &nbsp;·&nbsp; Powered by EfficientNetV2S &amp; Flask
+     &nbsp;·&nbsp; For research use only</p>
+</footer>
+
+<script src="/static/script.js"></script>
+</body>
+</html>
